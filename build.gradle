@@ -1,0 +1,55 @@
+plugins {
+    id "java-library"
+    id "maven-publish"
+}
+
+version = "1.0.0"
+group = "org.redlance.dialogkit"
+
+repositories {
+    mavenCentral()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+    options.release.set 25
+}
+
+java {
+    withSourcesJar()
+}
+
+dependencies {
+    api(libs.adventure.api)
+    api(libs.adventure.nbt)
+    api(libs.adventure.text.serializer.gson)
+    api(libs.gson)
+    compileOnlyApi(libs.jetbrains.annotations)
+
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter.api)
+    testImplementation(libs.junit.jupiter.params)
+    testRuntimeOnly(libs.junit.jupiter.engine)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+test {
+    useJUnitPlatform()
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+
+    // credentials(PasswordCredentials) reads the Gradle properties RedlanceMinecraftUsername and RedlanceMinecraftPassword.
+    repositories {
+        maven {
+            name = "RedlanceMinecraft"
+            url = "https://repo.redlance.org/public"
+            credentials(PasswordCredentials)
+        }
+    }
+}
